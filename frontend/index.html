@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskSync Solutions — Sistema de gerenciamento de tarefas corporativas com quadro Kanban digital." />
+  <title>TASKSYNC // KANBAN TERMINAL</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <div class="header-brand" id="logo-brand">
+    <div class="logo-icon">SYS</div>
+    <h1>Task<span>Sync</span></h1>
+  </div>
+  <div class="header-actions">
+    <span class="sys-status">
+      MEM:<span class="ok">OK</span>&nbsp;&nbsp;DB:<span class="ok">OK</span>&nbsp;&nbsp;NET:<span class="err">ERR</span>
+    </span>
+    <button class="btn btn-outline" id="btn-new-user" onclick="openUserModal()">+ USER</button>
+    <button class="btn btn-primary" id="btn-new-task" onclick="openTaskModal()">+ TASK</button>
+  </div>
+</header>
+
+<!-- ===================== MAIN ======================= -->
+<main>
+  <!-- Board header -->
+  <div class="board-header">
+    <h2 class="board-title">KANBAN <span>//</span> BOARD</h2>
+    <div class="board-stats">
+      <span class="stat-pill">TOTAL&nbsp;<b id="stat-total">0</b></span>
+      <span class="stat-pill">TODO&nbsp;<b id="stat-todo">0</b></span>
+      <span class="stat-pill">DOING&nbsp;<b id="stat-doing">0</b></span>
+      <span class="stat-pill">DONE&nbsp;<b id="stat-done">0</b></span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <select id="filter-user">
+      <option value="">-- all users --</option>
+    </select>
+    <select id="filter-priority">
+      <option value="">-- all priorities --</option>
+      <option value="alta">alta</option>
+      <option value="media">media</option>
+      <option value="baixa">baixa</option>
+    </select>
+    <input id="filter-search" type="text" placeholder="search..." />
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban-board">
+
+    <!-- A FAZER -->
+    <div class="kanban-col col-todo" id="col-todo">
+      <div class="kanban-col-header">
+        <span class="col-label">
+          <span class="col-dot"></span>TODO
+        </span>
+        <span class="col-count">0</span>
+      </div>
+      <div class="kanban-cards"></div>
+    </div>
+
+    <!-- FAZENDO -->
+    <div class="kanban-col col-doing" id="col-doing">
+      <div class="kanban-col-header">
+        <span class="col-label">
+          <span class="col-dot"></span>IN_PROGRESS
+        </span>
+        <span class="col-count">0</span>
+      </div>
+      <div class="kanban-cards"></div>
+    </div>
+
+    <!-- CONCLUÍDO -->
+    <div class="kanban-col col-done" id="col-done">
+      <div class="kanban-col-header">
+        <span class="col-label">
+          <span class="col-dot"></span>DONE
+        </span>
+        <span class="col-count">0</span>
+      </div>
+      <div class="kanban-cards"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ===================== MODAL: USUÁRIO ============= -->
+<div class="modal-overlay" id="modal-user" role="dialog" aria-modal="true" aria-labelledby="modal-user-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-user-title">NEW USER</h2>
+      <button class="modal-close" onclick="closeUserModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="u-name">nome completo</label>
+        <input type="text" id="u-name" placeholder="João Silva" />
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="u-email">e-mail</label>
+        <input type="email" id="u-email" placeholder="joao@empresa.com" />
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="u-sector">setor</label>
+        <input type="text" id="u-sector" placeholder="TI / Marketing / RH ..." />
+        <span class="form-error"></span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeUserModal()">cancelar</button>
+      <button class="btn btn-primary" id="btn-save-user" onclick="submitUserModal()">salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: TAREFA ============== -->
+<div class="modal-overlay" id="modal-task" role="dialog" aria-modal="true" aria-labelledby="modal-task-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-task-title">NEW TASK</h2>
+      <button class="modal-close" onclick="closeTaskModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="t-user">usuário responsável</label>
+        <select id="t-user">
+          <option value="">-- selecione --</option>
+        </select>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="t-desc">descrição</label>
+        <textarea id="t-desc" placeholder="descreva a tarefa..."></textarea>
+        <span class="form-error"></span>
+      </div>
+      <div class="form-group">
+        <label for="t-sector">setor</label>
+        <input type="text" id="t-sector" placeholder="TI / Financeiro ..." />
+        <span class="form-error"></span>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="t-priority">prioridade</label>
+          <select id="t-priority">
+            <option value="baixa">baixa</option>
+            <option value="media" selected>media</option>
+            <option value="alta">alta</option>
+          </select>
+          <span class="form-error"></span>
+        </div>
+        <div class="form-group">
+          <label for="t-status">status</label>
+          <select id="t-status">
+            <option value="a_fazer">todo</option>
+            <option value="fazendo">in_progress</option>
+            <option value="concluido">done</option>
+          </select>
+          <span class="form-error"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeTaskModal()">cancelar</button>
+      <button class="btn btn-primary" id="btn-save-task" onclick="submitTaskModal()">salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CONFIRMAÇÃO ========= -->
+<div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header">
+      <h2>CONFIRM ACTION</h2>
+      <button class="modal-close" onclick="closeConfirm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:.8rem;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeConfirm()">cancelar</button>
+      <button class="btn btn-danger" id="btn-confirm-ok" onclick="executeConfirm()">excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOASTS ===================== -->
+<div id="toast-container"></div>
+
+<!-- ===================== SCRIPTS ==================== -->
+<script src="js/api.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/kanban.js"></script>
+</body>
+</html>
